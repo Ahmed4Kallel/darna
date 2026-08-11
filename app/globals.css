@@ -1,26 +1,285 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ink: #0c0b09;
+  --color-coal: #171512;
+  --color-bone: #ece7de;
+  --color-sand: #b6ac9d;
+  --color-taupe: #8b8176;
+  --color-champagne: #c8b89a;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0c0b09;
+  --foreground: #ece7de;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--background);
+  color-scheme: dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-champagne);
+  color: var(--color-ink);
+}
+
+/* ---------- scrollbar ---------- */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: #0c0b09;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(200, 184, 154, 0.25);
+}
+
+/* ---------- custom cursor ---------- */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+/* ---------- navigation ---------- */
+.nav-solid {
+  background: linear-gradient(
+    to bottom,
+    rgba(12, 11, 9, 0.78),
+    rgba(12, 11, 9, 0)
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(236, 231, 222, 0.07);
+}
+
+/* ---------- cinematic section system ---------- */
+.cinema-section {
+  height: var(--section-h, 320vh);
+  position: relative;
+}
+
+.cinema-frame {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: #0c0b09;
+}
+
+.cinema-frame video {
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cinema-frame img.cinema-poster {
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cinema-vignette {
+  background:
+    linear-gradient(to bottom, rgba(12, 11, 9, 0.38) 0%, rgba(12, 11, 9, 0) 22%, rgba(12, 11, 9, 0) 68%, rgba(12, 11, 9, 0.42) 100%),
+    radial-gradient(120% 90% at 50% 50%, rgba(12, 11, 9, 0) 55%, rgba(12, 11, 9, 0.32) 100%);
+}
+
+.chapter-stack {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.chapter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+}
+
+/* Chapitres masqués au premier rendu (SSR) — GSAP les anime au scroll.
+   Override visible dans les blocs statiques / reduced-motion / hover:none. */
+.cinema-section:not(.cinema-static) [data-chapter] > .chapter-content {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.cinema-static {
+  height: auto !important;
+}
+
+.cinema-static .cinema-frame {
+  position: relative !important;
+  height: auto !important;
+  min-height: 100dvh;
+}
+
+.cinema-static .chapter-stack {
+  position: relative;
+  height: auto;
+  justify-content: flex-start;
+  gap: 6vh;
+  padding: 18vh 7vw 22vh;
+}
+
+.cinema-static .chapter {
+  position: relative;
+  inset: auto;
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+.cinema-static [data-chapter] > .chapter-content {
+  opacity: 1 !important;
+}
+
+/* ---------- hairline ---------- */
+.hairline {
+  display: block;
+  width: 2.4rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+/* ---------- text reveal base (used by AnimatedText) ---------- */
+.reveal-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.reveal-word {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* ---------- reduced motion safety net ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cinema-section {
+    height: auto !important;
+  }
+  .cinema-frame {
+    position: relative;
+    height: auto;
+    min-height: 100dvh;
+  }
+  .chapter-stack {
+    position: relative;
+    height: auto;
+    justify-content: flex-start;
+    gap: 6vh;
+    padding: 18vh 7vw 22vh;
+  }
+  .chapter {
+    position: relative;
+    inset: auto;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .cinema-section [data-chapter] > .chapter-content {
+    opacity: 1 !important;
+  }
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: auto !important;
+  }
+}
+
+/* ---------- touch devices: static scenes (no scrubbed video) ---------- */
+@media (hover: none) {
+  .cinema-section {
+    height: auto !important;
+  }
+  .cinema-frame {
+    position: relative;
+    height: auto;
+    min-height: 100dvh;
+  }
+  .chapter-stack {
+    position: relative;
+    height: auto;
+    justify-content: flex-start;
+    gap: 7vh;
+    padding: 16vh 8vw 20vh;
+  }
+  .chapter {
+    position: relative;
+    inset: auto;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .cinema-section [data-chapter] > .chapter-content {
+    opacity: 1 !important;
+  }
+}
+
+/* ---------- typography helpers ---------- */
+.font-display {
+  font-family: var(--font-serif);
+  font-weight: 300;
+}
+
+.tracking-editorial {
+  letter-spacing: 0.28em;
+}
+
+.eyebrow {
+  font-size: 0.625rem;
+  line-height: 1;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+/* ---------- accessibility ---------- */
+:focus-visible {
+  outline: 1px solid var(--color-champagne);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 300;
+  padding: 0.75rem 1.25rem;
+  background: var(--color-ink);
+  border: 1px solid var(--color-champagne);
+  color: var(--color-bone);
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  transform: translateY(-200%);
+  transition: transform 0.2s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* ---------- cinematic grain ---------- */
+.cinema-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
