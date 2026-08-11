@@ -86,8 +86,7 @@ export default function ScrollVideoSection({
   const [staticMode, setStaticMode] = useState(
     () =>
       typeof window !== "undefined" &&
-      (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        window.matchMedia("(hover: none)").matches),
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -262,12 +261,19 @@ export default function ScrollVideoSection({
     video.addEventListener("seeked", onSeeked);
     video.addEventListener("error", onError);
 
+    const touchDevice = window.matchMedia("(hover: none)").matches;
+    let seekFrame = 0;
+
     const tick = () => {
       rafId = requestAnimationFrame(tick);
       const state = stateRef.current;
       if (!state.ready || state.failed || document.hidden) return;
       const videoEl = videoRef.current;
       if (!videoEl || state.duration <= 0) return;
+      if (touchDevice) {
+        seekFrame++;
+        if (seekFrame % 2 !== 0) return;
+      }
 
       state.progress = currentProgress;
       const target = currentProgress * state.duration;

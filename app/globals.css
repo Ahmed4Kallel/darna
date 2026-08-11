@@ -74,6 +74,7 @@ html.has-custom-cursor * {
 .cinema-frame {
   position: sticky;
   top: 0;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
   background: #0c0b09;
@@ -110,7 +111,7 @@ html.has-custom-cursor * {
 }
 
 /* Chapitres masqués au premier rendu (SSR) — GSAP les anime au scroll.
-   Override visible dans les blocs statiques / reduced-motion / hover:none. */
+   Override visible dans les blocs statiques / reduced-motion. */
 .cinema-section:not(.cinema-static) [data-chapter] > .chapter-content {
   opacity: 0;
   will-change: transform, opacity;
@@ -200,34 +201,7 @@ html.has-custom-cursor * {
   }
 }
 
-/* ---------- touch devices: static scenes (no scrubbed video) ---------- */
-@media (hover: none) {
-  .cinema-section {
-    height: auto !important;
-  }
-  .cinema-frame {
-    position: relative;
-    height: auto;
-    min-height: 100dvh;
-  }
-  .chapter-stack {
-    position: relative;
-    height: auto;
-    justify-content: flex-start;
-    gap: 7vh;
-    padding: 16vh 8vw 20vh;
-  }
-  .chapter {
-    position: relative;
-    inset: auto;
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-  }
-  .cinema-section [data-chapter] > .chapter-content {
-    opacity: 1 !important;
-  }
-}
+/* ---------- touch devices: scrub-led film like desktop (tuned in TS) ---------- */
 
 /* ---------- typography helpers ---------- */
 .font-display {
